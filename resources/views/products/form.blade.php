@@ -1,4 +1,4 @@
-@extends('template')
+\@extends('template')
 @section('title', "Form $title Produk")
 
 @section('content')
@@ -38,6 +38,26 @@
                             @enderror
                         </div>
 
+                        <div class="mb-3">
+                            <label for="stock" class="form-label fw-bold">Stok</label>
+                            <input type="number" name="stock" id="stock" 
+                                   class="form-control @error('stock') is-invalid @enderror" 
+                                   value="{{ old('stock', $product->stock) }}" placeholder="Contoh: 10">
+                            @error('stock')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="description" class="form-label fw-bold">Deskripsi</label>
+                            <textarea name="description" id="description" rows="3"
+                                      class="form-control @error('description') is-invalid @enderror" 
+                                      placeholder="Masukkan deskripsi produk...">{{ old('description', $product->description) }}</textarea>
+                            @error('description')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
                         <div class="d-grid gap-2">
                             <button type="submit" class="btn btn-success btn-lg">Simpan Data</button>
                             <a href="{{ route('products.index') }}" class="btn btn-secondary">Batal</a>
@@ -48,17 +68,3 @@
 
         </div>
     </div>
-
-    <script>
-        const priceInput = document.getElementById('price');
-        priceInput.addEventListener('input', function(e) {
-            let value = this.value.replace(/[^0-9]/g, '');
-            if (value) {
-                this.value = new Intl.NumberFormat('id-ID').format(value);
-            } else {
-                this.value = '';
-            }
-        });
-    </script>
-</body>
-@endsection

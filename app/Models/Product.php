@@ -4,11 +4,17 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-// import Model
+
 class Product extends Model
 {
     use HasFactory;
 
-    // Tambahkan baris ini untuk mengizinkan input data ke kolom name dan price
-    protected $fillable = ['name', 'price'];
+    // Isi atribut yang dapat diisi secara massal   
+    protected $fillable = ['category_id', 'name', 'price', 'stock', 'description'];
+
+    // Relasi many-to-one dengan Category
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
 }

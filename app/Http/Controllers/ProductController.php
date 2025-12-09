@@ -1,65 +1,93 @@
 <?php
+
 namespace App\Http\Controllers;
-use App\Models\Product; //  import Model
+
+use App\Models\Product;
 use Illuminate\Http\Request;
-// import Request
+
 class ProductController extends Controller
 {
-    public function index()
+    // 1. MENAMPILKAN DAFTAR PRODUK (+ SEARCH)
+    public function index(Request $request)
     {
-        $products = Product::all();
-        return view('products.index', ['products' => $products]);
+        $query = Product::query();
+
+        // Logika pencarian
+        if ($request->has('q')) {
+            $query->where('name', 'like', '%' . $request->q . '%');
+        }
+
+        $products = $query->get();
+
+        return view('products.index', [
+            'products' => $products,
+            'q' => $request->q
+        ]);
     }
-//menampilkan form tambah data
+
+    // 2. MENAMPILKAN FORM TAMBAH (INI YANG TADI ERROR)
     public function create()
     {
         return view('products.form', [
             'title' => 'Tambah',
-            'product' => new Product(),
+            'product' => new Product(), // Kirim objek kosong
             'route' => route('products.store'),
             'method' => 'POST',
         ]);
     }
-//menyimpan data baru
-   public function store(Request $request)
-{
-   
-    $request->merge(['price' => str_replace('.', '', $request->price)]);
 
-    
-    $validated = $request->validate([
-        'name' => 'required|min:4',
-        'price' => 'required|integer|min:1000000',
-    ]);
+    // 3. MENYIMPAN DATA BARU
+    public function store(Request $request)
+    {
+        // Hapus titik pada harga (misal: "10.000" jadi "10000") agar bisa disimpan sebagai angka
+        if($request->has('price')){
+             $request->merge(['price' => str_replace('.', '', $request->price)]);
+        }
 
-    Product::create($validated);
-    return redirect()->route('products.index')->with('success', 'Produk berhasil ditambahkan');
-}
-//menampilkan form edit data
+        // Validasi sesuai Soal 1
+        $validated = $request->validate([
+            'name' => 'required|min:3|unique:products',
+            'price' => 'required|numeric|min:0',
+            'stock' => 'required|integer|min:0',
+            'description' => 'nullable|string'
+        ]);
+
+        Product::create($validated);
+        return redirect()->route('products.index')->with('success', 'Produk berhasil ditambahkan');
+    }
+
+    // 4. MENAMPILKAN FORM EDIT
     public function edit(Product $product)
     {
         return view('products.form', [
             'title' => 'Edit',
-            'product' => $product,
+            'product' => $product, // Kirim data produk yang mau diedit
             'route' => route('products.update', $product),
             'method' => 'PUT',
         ]);
     }
-//memperbarui data
-  public function update(Request $request, Product $product)
-{
-   
-    $request->merge(['price' => str_replace('.', '', $request->price)]);
 
-    $validated = $request->validate([
-        'name' => 'required|min:4',
-        'price' => 'required|integer|min:1000000',
-    ]);
+    // 5. UPDATE DATA
+    public function update(Request $request, Product $product)
+    {
+        // Hapus titik pada harga
+        if($request->has('price')){
+             $request->merge(['price' => str_replace('.', '', $request->price)]);
+        }
 
-    $product->update($validated);
-    return redirect()->route('products.index')->with('success', 'Produk berhasil diperbarui');
-}
-//menghapus data
+        $validated = $request->validate([
+            // Validasi name unik, tapi abaikan untuk produk ini sendiri
+            'name' => 'required|min:3|unique:products,name,' . $product->id,
+            'price' => 'required|numeric|min:0',
+            'stock' => 'required|integer|min:0',
+            'description' => 'nullable|string'
+        ]);
+
+        $product->update($validated);
+        return redirect()->route('products.index')->with('success', 'Produk berhasil diperbarui');
+    }
+
+    // 6. HAPUS DATA
     public function destroy(Product $product)
     {
         $product->delete();
